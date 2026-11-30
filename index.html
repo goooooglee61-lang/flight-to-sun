@@ -164,6 +164,9 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnToggleSound" type="button" class="doodle-btn bg-emerald-200 text-slate-900 text-xs font-bold px-2.5 py-1.5" title="Включить/выключить звук">
+          🔊
+        </button>
         <button id="btnOpenParams" type="button" class="doodle-btn bg-amber-300 text-slate-900 text-xs font-bold px-2.5 py-1.5">
           Параметры
         </button>
@@ -389,6 +392,7 @@
       const resultModal = document.getElementById("resultModal");
 
       const btnOpenParams = document.getElementById("btnOpenParams");
+      const btnToggleSound = document.getElementById("btnToggleSound");
       const btnPause = document.getElementById("btnPause");
       const btnRestartTop = document.getElementById("btnRestartTop");
       const btnStartMission = document.getElementById("btnStartMission");
@@ -437,6 +441,7 @@
       };
 
       const RECORD_KEY = "project22_doodle_record_v2";
+      const SOUND_KEY = "project22_doodle_sound_enabled";
       let bestRecord = loadBestRecord();
 
       const inputState = {
@@ -502,6 +507,113 @@
 
       function clamp(v, min, max) {
         return Math.max(min, Math.min(max, v));
+      }
+
+      // Генератор звуковых эффектов на базе Web Audio API без внешних файлов
+      const soundFX = {
+        enabled: loadSoundPreference(),
+        ctx: null,
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            if (!this.ctx) {
+              this.ctx = new AudioCtx();
+            }
+            if (this.ctx.state === "suspended") {
+              this.ctx.resume().catch(() => {});
+            }
+            return this.ctx;
+          } catch (_) {
+            return null;
+          }
+        },
+
+        playTone(opts) {
+          const audio = this.ensureContext();
+          if (!audio) return;
+          try {
+            const now = audio.currentTime;
+            const osc = audio.createOscillator();
+            const gain = audio.createGain();
+            osc.type = opts.type || "sine";
+            osc.frequency.setValueAtTime(opts.startFreq, now);
+            if (opts.endFreq) {
+              osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.endFreq), now + opts.duration);
+            }
+            const peak = opts.gain || 0.08;
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(peak, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + opts.duration);
+
+            osc.connect(gain);
+            gain.connect(audio.destination);
+            osc.start(now);
+            osc.stop(now + opts.duration + 0.02);
+          } catch (_) {
+            // Игнорируем ошибки аудио-движка в фоновом режиме
+          }
+        },
+
+        jump(isFragile) {
+          if (isFragile) {
+            this.playTone({ type: "sawtooth", startFreq: 210, endFreq: 75, duration: 0.14, gain: 0.07 });
+          } else {
+            this.playTone({ type: "triangle", startFreq: 240, endFreq: 520, duration: 0.11, gain: 0.08 });
+          }
+        },
+
+        shoot() {
+          this.playTone({ type: "square", startFreq: 760, endFreq: 320, duration: 0.08, gain: 0.05 });
+        },
+
+        hitAsteroid() {
+          this.playTone({ type: "sawtooth", startFreq: 190, endFreq: 55, duration: 0.2, gain: 0.09 });
+        },
+
+        bonus(kind) {
+          if (kind === "retro") {
+            this.playTone({ type: "triangle", startFreq: 320, endFreq: 880, duration: 0.28, gain: 0.09 });
+          } else {
+            this.playTone({ type: "sine", startFreq: 440, endFreq: 740, duration: 0.18, gain: 0.08 });
+          }
+        },
+
+        planet() {
+          this.playTone({ type: "sine", startFreq: 360, endFreq: 680, duration: 0.24, gain: 0.085 });
+        },
+
+        portal() {
+          this.playTone({ type: "sine", startFreq: 680, endFreq: 220, duration: 0.14, gain: 0.08 });
+          setTimeout(() => {
+            this.playTone({ type: "triangle", startFreq: 280, endFreq: 820, duration: 0.18, gain: 0.08 });
+          }, 90);
+        },
+
+        gameOver(win) {
+          if (win) {
+            this.playTone({ type: "triangle", startFreq: 440, endFreq: 880, duration: 0.35, gain: 0.1 });
+          } else {
+            this.playTone({ type: "sawtooth", startFreq: 240, endFreq: 70, duration: 0.32, gain: 0.08 });
+          }
+        }
+      };
+
+      function loadSoundPreference() {
+        try {
+          const saved = localStorage.getItem(SOUND_KEY);
+          return saved === null ? true : saved === "true";
+        } catch (_) {
+          return true;
+        }
+      }
+
+      function syncSoundButton() {
+        btnToggleSound.textContent = soundFX.enabled ? "🔊" : "🔇";
+        btnToggleSound.classList.toggle("bg-emerald-200", soundFX.enabled);
+        btnToggleSound.classList.toggle("bg-slate-200", !soundFX.enabled);
       }
 
       function randRange(min, max) {
@@ -893,6 +1005,7 @@
         if (inputState.shootCooldown > 0) return;
 
         inputState.shootCooldown = 0.22;
+        soundFX.shoot();
         const p = game.player;
         game.projectiles.push({
           x: p.x,
@@ -1000,6 +1113,7 @@
 
       function finishMission(reachedSun, reason) {
         game.mode = "ended";
+        soundFX.gameOver(reachedSun);
         clearTouchControls();
         const isNewRecord = saveBestRecordIfNeeded();
         updateHUD();
@@ -1128,12 +1242,14 @@
             p.y = plat.y + plat.h * 0.5 + p.h * 0.45;
             if (plat.type === "fragile") {
               plat.broken = true;
+              soundFX.jump(true);
               p.vy = BASE_JUMP_VY * config.thrustFactor * 0.78;
               p.squashX = 1.2;
               p.squashY = 0.8;
               spawnParticles(plat.x, plat.y, "#cbd5e1", 10, 0.7);
               showToast("Хрупкая ступень разрушена!", 1.2);
             } else {
+              soundFX.jump(false);
               p.vy = BASE_JUMP_VY * config.thrustFactor;
               p.squashX = 1.24;
               p.squashY = 0.78;
@@ -1155,6 +1271,7 @@
           const by = plat.y + plat.h * 0.5 + 15;
           if (Math.hypot(p.x - bx, p.y - by) <= 28) {
             plat.bonusCollected = true;
+            soundFX.bonus(plat.bonus);
             if (plat.bonus === "retro") {
               // Ретро-ракета даёт подъём и полную неуязвимость
               p.retroTimer = 2.1;
@@ -1185,6 +1302,7 @@
             pl.phase += dt * 3;
             if (!pl.visited && Math.hypot(p.x - pl.x, p.y - pl.y) <= pl.r + 20) {
               pl.visited = true;
+              soundFX.planet();
               p.vy = Math.max(p.vy, 680);
               p.invulnTimer = Math.max(p.invulnTimer, 0.8);
               applyManeuverDelta(pl.dA, pl.dQ, `🌍 ${pl.name}`, true);
@@ -1202,6 +1320,7 @@
             continue;
           }
           if (Math.hypot(p.x - prt.blackX, p.y - prt.blackY) <= prt.r + 16) {
+            soundFX.portal();
             spawnParticles(prt.blackX, prt.blackY, "#a855f7", 15, 1.0);
             p.x = prt.whiteX;
             p.y = prt.whiteY + 14;
@@ -1230,6 +1349,7 @@
               ast.alive = false;
               game.projectiles.splice(i, 1);
               game.asteroidsCleared += 1;
+              soundFX.hitAsteroid();
               applyManeuverDelta(-0.008, -0.012, "💥 Сбит", false);
               spawnParticles(ast.x, ast.y, "#fb923c", 14, 0.95);
               break;
@@ -1254,6 +1374,7 @@
             if (isImmune) {
               ast.alive = false;
               game.asteroidsCleared += 1;
+              soundFX.hitAsteroid();
               spawnParticles(ast.x, ast.y, "#fde047", 14, 1.0);
               showToast("Неуязвимость пробила астероид!", 1.4);
             } else if (p.hasShield) {
@@ -1261,6 +1382,7 @@
               p.invulnTimer = 0.9;
               ast.alive = false;
               p.vy = Math.max(p.vy, 520);
+              soundFX.hitAsteroid();
               spawnParticles(ast.x, ast.y, "#34d399", 15, 1.0);
               showToast("Щит поглотил удар астероида!", 1.6);
             } else {
@@ -1740,6 +1862,18 @@
         el.addEventListener("change", syncLabelsFromInputs);
       });
 
+      btnToggleSound.addEventListener("click", () => {
+        soundFX.enabled = !soundFX.enabled;
+        syncSoundButton();
+        try {
+          localStorage.setItem(SOUND_KEY, String(soundFX.enabled));
+        } catch (_) {}
+        if (soundFX.enabled) {
+          soundFX.ensureContext();
+          soundFX.jump(false);
+        }
+      });
+
       btnOpenParams.addEventListener("click", openParamsModal);
       btnStartMission.addEventListener("click", startMission);
       btnPause.addEventListener("click", togglePause);
@@ -1881,6 +2015,7 @@
       });
 
       // Инициализация стартового состояния
+      syncSoundButton();
       syncLabelsFromInputs();
       resetMissionState();
       game.mode = "config";
