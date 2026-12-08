@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
-    /* Основные шрифты и космическая рамка вокруг игрового поля */
     body {
       font-family: 'Inter', sans-serif;
       background-color: #050814;
@@ -21,7 +20,6 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
-    /* Тематические боковые поля с глубокими туманностями и звёздной сеткой */
     .space-side-backdrop {
       background:
         radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.16), transparent 45%),
@@ -45,7 +43,6 @@
       z-index: 0;
     }
 
-    /* Компактный центральный блок игры в духе Doodle Jump */
     .game-column {
       width: 100%;
       max-width: 390px;
@@ -84,7 +81,6 @@
       box-shadow: 0 1px 0 #0f172a;
     }
 
-    /* Контейнер холста строго по размерам игрового поля */
     .game-stage {
       position: relative;
       width: 100%;
@@ -109,7 +105,6 @@
       touch-action: none;
     }
 
-    /* Кастомный ползунок настроек */
     input[type="range"].doodle-slider {
       -webkit-appearance: none;
       appearance: none;
@@ -196,7 +191,6 @@
 </head>
 <body class="space-side-backdrop min-h-screen flex flex-col items-center justify-between py-3 px-2 sm:px-4 overflow-y-hidden sm:overflow-y-auto">
 
-  <!-- Верхняя компактная панель управления симулятором -->
   <header class="game-column mb-2.5">
     <div class="doodle-panel px-3.5 py-2.5 flex items-center justify-between gap-2">
       <div class="min-w-0">
@@ -223,7 +217,6 @@
       </div>
     </div>
 
-    <!-- Компактная телеметрия обязательных орбитальных элементов -->
     <div class="mt-2 grid grid-cols-4 gap-1.5 text-center">
       <div class="bg-slate-900/90 border border-sky-400/40 rounded-xl px-1.5 py-1.5">
         <div class="text-[9px] uppercase tracking-wider text-sky-300">Энергия E</div>
@@ -248,12 +241,10 @@
     </div>
   </header>
 
-  <!-- Центральное игровое поле -->
   <main class="game-column flex-1 flex flex-col items-center justify-center">
     <div id="gameStage" class="game-stage">
       <canvas id="gameCanvas"></canvas>
 
-      <!-- Верхняя строка статуса внутри поля -->
       <div class="pointer-events-none absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-2 z-10">
         <div id="invulnBadge" class="hidden px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 font-mono-tech text-[11px] font-extrabold border-2 border-slate-950 shadow">
           ⚡ НЕУЯЗВИМОСТЬ
@@ -263,12 +254,10 @@
         </div>
       </div>
 
-      <!-- Уведомление / тост -->
       <div id="toastBanner" class="hidden pointer-events-none absolute bottom-14 inset-x-4 z-20 text-center">
         <div id="toastText" class="inline-block px-3 py-1.5 rounded-xl bg-slate-950/90 text-amber-200 border border-amber-400/60 text-xs font-semibold shadow-lg"></div>
       </div>
 
-      <!-- Модальное окно настройки параметров перед стартом (компактная версия) -->
       <div id="paramsModal" class="absolute inset-0 z-30 bg-slate-950/80 backdrop-blur-[2px] flex items-center justify-center p-2">
         <div class="doodle-panel w-full max-h-[calc(100dvh-16px)] overflow-y-auto p-3 space-y-2">
           <div class="flex items-center justify-between border-b-2 border-slate-200 pb-1.5">
@@ -323,7 +312,7 @@
           </div>
 
           <div class="text-[10px] bg-sky-50 border border-sky-300 rounded-lg p-2 text-slate-700 space-y-0.5">
-            <div><strong>Управление:</strong> ←/→ или A/D · Пробел / ↑ / Клик — выстрел.</div>
+            <div><strong>Управление:</strong> тап/клик слева или справа — манёвр, тап в центр — выстрел. На ПК: ←/→, A/D, Пробел/↑.</div>
             <div><strong>Объекты:</strong> планеты, порталы, бонус-ракета (неуязвимость).</div>
           </div>
 
@@ -333,7 +322,6 @@
         </div>
       </div>
 
-      <!-- Модальное окно паузы -->
       <div id="pauseModal" class="hidden absolute inset-0 z-30 bg-slate-950/75 backdrop-blur-[2px] flex items-center justify-center p-4">
         <div class="doodle-panel w-full p-4 text-center space-y-3">
           <h2 class="text-lg font-extrabold text-slate-900">Миссия на паузе</h2>
@@ -349,7 +337,6 @@
         </div>
       </div>
 
-      <!-- Итоговое окно с численным разбором и критериями успеха -->
       <div id="resultModal" class="hidden absolute inset-0 z-30 bg-slate-950/80 backdrop-blur-[2px] flex items-center justify-center p-3">
         <div class="doodle-panel w-full max-h-full overflow-y-auto p-4 space-y-3">
           <div class="flex items-start justify-between gap-2 border-b-2 border-slate-200 pb-2">
@@ -396,37 +383,22 @@
         </div>
       </div>
     </div>
-
-    <!-- Сенсорные кнопки управления для мобильных устройств и мыши -->
-    <div class="w-full mt-2 grid grid-cols-3 gap-2 select-none">
-      <button id="btnTouchLeft" type="button" style="touch-action: none;" class="doodle-btn bg-slate-800 text-sky-200 border-sky-400/50 font-extrabold text-sm py-3">
-        ← Влево
-      </button>
-      <button id="btnTouchShoot" type="button" style="touch-action: none;" class="doodle-btn bg-amber-400 text-slate-950 font-extrabold text-xs py-3">
-        ▲ Выстрел
-      </button>
-      <button id="btnTouchRight" type="button" style="touch-action: none;" class="doodle-btn bg-slate-800 text-sky-200 border-sky-400/50 font-extrabold text-sm py-3">
-        Вправо →
-      </button>
-    </div>
   </main>
 
   <footer class="game-column mt-2 text-center text-[10px] text-slate-400 font-mono-tech">
-    Красная полоса на поле — прошлый рекорд · Чёрная дыра (вход) → Белая дыра (выход)
+    Тап слева/справа — манёвр · Тап в центр — выстрел · Красная полоса — прошлый рекорд
   </footer>
 
   <script>
     (function () {
       "use strict";
 
-      // Физические константы для наглядной гелиоцентрической модели
       const AU_IN_KM = 149.59787;
       const MU_SUN_KM3_S2 = 1.3271244e11;
-      const BASE_SPECIFIC_ENERGY = -890; // условная удельная энергия на орбите Земли (МДж/кг)
-      const GRAVITY = 1420; // ускорение свободного падения в пикселях/с^2
-      const BASE_JUMP_VY = 675; // базовая начальная скорость прыжка вверх
+      const BASE_SPECIFIC_ENERGY = -890;
+      const GRAVITY = 1420;
+      const BASE_JUMP_VY = 675;
 
-      // Элементы DOM
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
       const gameStage = document.getElementById("gameStage");
@@ -444,10 +416,6 @@
       const btnPauseToParams = document.getElementById("btnPauseToParams");
       const btnRetryMission = document.getElementById("btnRetryMission");
       const btnResultToParams = document.getElementById("btnResultToParams");
-
-      const btnTouchLeft = document.getElementById("btnTouchLeft");
-      const btnTouchShoot = document.getElementById("btnTouchShoot");
-      const btnTouchRight = document.getElementById("btnTouchRight");
 
       const inputThrust = document.getElementById("inputThrust");
       const inputStartPeri = document.getElementById("inputStartPeri");
@@ -492,13 +460,9 @@
         left: false,
         right: false,
         shootCooldown: 0,
-        dragActive: false,
-        dragStartX: 0,
-        dragStartY: 0,
-        dragMoved: false
+        // Новое: активные касания/клики по зонам канваса
+        activePointers: new Map() // pointerId -> "left" | "right" | "center"
       };
-
-      const activeTouches = new Map();
 
       const game = {
         mode: "config",
@@ -553,7 +517,6 @@
         return Math.max(min, Math.min(max, v));
       }
 
-      // Генератор звуковых эффектов на базе Web Audio API без внешних файлов
       const soundFX = {
         enabled: loadSoundPreference(),
         ctx: null,
@@ -596,9 +559,7 @@
             gain.connect(audio.destination);
             osc.start(now);
             osc.stop(now + opts.duration + 0.02);
-          } catch (_) {
-            // Игнорируем ошибки аудио-движка в фоновом режиме
-          }
+          } catch (_) {}
         },
 
         jump(isFragile) {
@@ -672,9 +633,7 @@
           if (obj && typeof obj.highestWorldY === "number" && obj.highestWorldY > 0) {
             return obj;
           }
-        } catch (err) {
-          // Игнорируем ограничения localStorage
-        }
+        } catch (err) {}
         return null;
       }
 
@@ -693,9 +652,7 @@
           };
           try {
             localStorage.setItem(RECORD_KEY, JSON.stringify(bestRecord));
-          } catch (err) {
-            // Игнорируем ошибки записи
-          }
+          } catch (err) {}
           return true;
         }
         return false;
@@ -716,7 +673,6 @@
         }
       }
 
-      // Преобразование мировых координат (y растёт вверх от Земли к Солнцу) в экранные (y растёт вниз)
       function worldToScreenY(worldY) {
         return game.height - (worldY - game.cameraY);
       }
@@ -735,7 +691,6 @@
         }
       }
 
-      // Расчёт максимальной высоты прыжка H_max = v^2 / (2g) с запасом достижимости
       function getSafeStepBounds() {
         const jumpVy = BASE_JUMP_VY * config.thrustFactor;
         const maxJumpHeight = (jumpVy * jumpVy) / (2 * GRAVITY);
@@ -898,7 +853,6 @@
           cooldown: 0
         });
 
-        // Гарантированная ступень у выхода белой дыры
         game.platforms.push(createPlatform(whiteY - 24, "normal", null));
       }
 
@@ -921,15 +875,14 @@
           let bonus = null;
           if (type !== "fragile" && Math.random() < 0.16) {
             const bRoll = Math.random();
-            if (bRoll < 0.45) bonus = "retro"; // неуязвимость + ускоритель
-            else if (bRoll < 0.78) bonus = "grav"; // манёвр снижения энергии/перигелия
-            else bonus = "shield"; // орбитальный щит
+            if (bRoll < 0.45) bonus = "retro";
+            else if (bRoll < 0.78) bonus = "grav";
+            else bonus = "shield";
           }
 
           const plat = createPlatform(y, type, bonus);
           game.platforms.push(plat);
 
-          // Страхующая ступень при хрупких платформах или редких пролётах
           if (type === "fragile" || Math.random() < 0.22) {
             const sign = Math.random() < 0.5 ? -1 : 1;
             const by = clamp(y + sign * randRange(28, 40), 110, limitY);
@@ -980,7 +933,6 @@
         const distMap = { 1: 2900, 2: 4400, 3: 6200 };
         game.worldHeight = distMap[config.distanceTier] || 4400;
 
-        // Стартовая платформа у орбиты Земли
         game.platforms.push({
           x: game.width * 0.5,
           y: 36,
@@ -996,7 +948,6 @@
           usedForManeuver: true
         });
 
-        // Промежуточные планеты только в НЕбесконечном режиме
         if (!config.endlessMode) {
           const fractions = [0.25, 0.52, 0.78];
           for (let i = 0; i < fractions.length; i++) {
@@ -1230,7 +1181,6 @@
         p.squashX += (1 - p.squashX) * Math.min(1, dt * 14);
         p.squashY += (1 - p.squashY) * Math.min(1, dt * 14);
 
-        // Горизонтальный манёвр и бесшовный переход через края экрана как в Doodle Jump
         let moveDir = 0;
         if (inputState.left) moveDir -= 1;
         if (inputState.right) moveDir += 1;
@@ -1239,7 +1189,7 @@
           p.facing = moveDir;
           const targetVx = moveDir * 335;
           p.vx += (targetVx - p.vx) * Math.min(1, dt * 18);
-        } else if (!inputState.dragActive) {
+        } else {
           p.vx *= Math.pow(0.0018, dt);
         }
 
@@ -1247,7 +1197,6 @@
         if (p.x < -14) p.x = game.width + 14;
         if (p.x > game.width + 14) p.x = -14;
 
-        // Вертикальное движение (ретро-ускоритель или гравитация)
         const prevY = p.y;
         if (p.retroTimer > 0) {
           p.vy = 690;
@@ -1260,7 +1209,6 @@
           p.y += p.vy * dt;
         }
 
-        // Обновление подвижных ступеней и отскок при падении вниз
         for (let i = 0; i < game.platforms.length; i++) {
           const plat = game.platforms[i];
           if (plat.broken) continue;
@@ -1306,7 +1254,6 @@
           }
         }
 
-        // Подбор бонусов на платформах
         for (let i = 0; i < game.platforms.length; i++) {
           const plat = game.platforms[i];
           if (!plat.bonus || plat.bonusCollected) continue;
@@ -1317,7 +1264,6 @@
             plat.bonusCollected = true;
             soundFX.bonus(plat.bonus);
             if (plat.bonus === "retro") {
-              // Ретро-ракета даёт подъём и полную неуязвимость
               p.retroTimer = 2.1;
               p.invulnTimer = Math.max(p.invulnTimer, 2.4);
               p.vy = 690;
@@ -1339,7 +1285,6 @@
           }
         }
 
-        // Промежуточные планеты (в НЕбесконечном режиме)
         if (!config.endlessMode) {
           for (let i = 0; i < game.planets.length; i++) {
             const pl = game.planets[i];
@@ -1356,7 +1301,6 @@
           }
         }
 
-        // Порталы: чёрная дыра (вход) -> белая дыра (выход)
         for (let i = 0; i < game.portals.length; i++) {
           const prt = game.portals[i];
           if (prt.cooldown > 0) {
@@ -1378,7 +1322,6 @@
           }
         }
 
-        // Выстрелы вверх и уничтожение астероидов
         for (let i = game.projectiles.length - 1; i >= 0; i--) {
           const pr = game.projectiles[i];
           pr.y += pr.vy * dt;
@@ -1401,7 +1344,6 @@
           }
         }
 
-        // Движение астероидов и проверка столкновений
         for (let i = 0; i < game.asteroids.length; i++) {
           const ast = game.asteroids[i];
           if (!ast.alive) continue;
@@ -1437,7 +1379,6 @@
           }
         }
 
-        // Частицы и всплывающие подписи
         for (let i = game.particles.length - 1; i >= 0; i--) {
           const pt = game.particles[i];
           pt.x += pt.vx * dt;
@@ -1453,7 +1394,6 @@
           if (ft.life <= 0) game.floatingTexts.splice(i, 1);
         }
 
-        // Камера и рекорд высоты
         if (p.y > game.highestWorldY) {
           game.highestWorldY = p.y;
         }
@@ -1468,7 +1408,6 @@
 
         recomputeOrbitalMechanics(getProgressRatio());
 
-        // Победа при достижении Солнца в обычном режиме
         if (!config.endlessMode && p.y >= game.worldHeight - 130) {
           game.highestWorldY = game.worldHeight - 140;
           recomputeOrbitalMechanics(1);
@@ -1476,7 +1415,6 @@
           return;
         }
 
-        // Падение за нижний край экрана
         if (p.y < game.cameraY - 60) {
           finishMission(false, "lost_orbit");
           return;
@@ -1499,7 +1437,6 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, game.width, game.height);
 
-        // Звёзды
         for (let i = 0; i < game.stars.length; i++) {
           const st = game.stars[i];
           const sy = (((st.yNorm * game.height + game.cameraY * st.parallax) % game.height) + game.height) % game.height;
@@ -1509,7 +1446,6 @@
           ctx.fill();
         }
 
-        // Полоса прошлого рекорда (как в классическом Doodle Jump)
         if (bestRecord && bestRecord.highestWorldY > 50) {
           const recSy = worldToScreenY(bestRecord.highestWorldY);
           if (recSy >= -20 && recSy <= game.height + 20) {
@@ -1535,7 +1471,6 @@
       }
 
       function drawEarthAndSun() {
-        // Старт: Земля внизу
         const earthSy = worldToScreenY(8);
         if (earthSy >= -60 && earthSy <= game.height + 90) {
           ctx.save();
@@ -1555,7 +1490,6 @@
           ctx.restore();
         }
 
-        // Финиш: Солнце в небесконечном режиме не рисуется как финиш
         if (!config.endlessMode) {
           const sunSy = worldToScreenY(game.worldHeight - 75);
           if (sunSy >= -150 && sunSy <= game.height + 150) {
@@ -1751,7 +1685,6 @@
           ctx.restore();
         }
 
-        // Снаряды выстрела вверх
         for (let i = 0; i < game.projectiles.length; i++) {
           const pr = game.projectiles[i];
           const sy = worldToScreenY(pr.y);
@@ -1777,7 +1710,6 @@
         ctx.translate(p.x, sy);
         ctx.scale(p.facing * p.squashX, p.squashY);
 
-        // Аура неуязвимости от бонус-ракеты или импульса
         if (p.retroTimer > 0 || p.invulnTimer > 0) {
           ctx.strokeStyle = p.retroTimer > 0 ? "#fb923c" : "#fde047";
           ctx.lineWidth = 2.5;
@@ -1786,7 +1718,6 @@
           ctx.stroke();
         }
 
-        // Щит
         if (p.hasShield) {
           ctx.strokeStyle = "#34d399";
           ctx.lineWidth = 2;
@@ -1797,7 +1728,6 @@
           ctx.setLineDash([]);
         }
 
-        // Солнечные панели спутника-ракеты
         ctx.fillStyle = "#1d4ed8";
         ctx.strokeStyle = "#93c5fd";
         ctx.lineWidth = 1.5;
@@ -1806,7 +1736,6 @@
         ctx.fillRect(11, -4, 14, 8);
         ctx.strokeRect(11, -4, 14, 8);
 
-        // Корпус ракеты
         ctx.fillStyle = "#f8fafc";
         ctx.strokeStyle = "#0f172a";
         ctx.lineWidth = 2;
@@ -1819,7 +1748,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Носовой конус
         ctx.fillStyle = "#ef4444";
         ctx.beginPath();
         ctx.moveTo(0, -22);
@@ -1828,14 +1756,12 @@
         ctx.closePath();
         ctx.fill();
 
-        // Иллюминатор
         ctx.fillStyle = "#38bdf8";
         ctx.beginPath();
         ctx.arc(0, -1, 4.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // Пламя двигателя
         if (p.vy > 80 || p.retroTimer > 0) {
           const flameLen = p.retroTimer > 0 ? 22 : 12;
           ctx.fillStyle = "#f59e0b";
@@ -1900,7 +1826,6 @@
         requestAnimationFrame(loop);
       }
 
-      // Привязка событий управления и кнопок
       [inputThrust, inputStartPeri, inputAsteroids, inputDistance, inputEndless].forEach((el) => {
         el.addEventListener("input", syncLabelsFromInputs);
         el.addEventListener("change", syncLabelsFromInputs);
@@ -1961,92 +1886,72 @@
         }
       });
 
+      // ===== Управление тапом по зонам канваса =====
+      // Левая треть — влево, правая треть — вправо, центральная треть — выстрел.
+      function zoneFromClientX(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        const relX = (clientX - rect.left) / rect.width;
+        if (relX < 1 / 3) return "left";
+        if (relX > 2 / 3) return "right";
+        return "center";
+      }
+
+      function recomputeHoldState() {
+        let hasLeft = false;
+        let hasRight = false;
+        inputState.activePointers.forEach((zone) => {
+          if (zone === "left") hasLeft = true;
+          else if (zone === "right") hasRight = true;
+        });
+        inputState.left = hasLeft;
+        inputState.right = hasRight;
+      }
+
       canvas.addEventListener("pointerdown", (e) => {
         if (game.mode !== "playing") return;
-        inputState.dragActive = true;
-        inputState.dragStartX = e.clientX;
-        inputState.dragStartY = e.clientY;
-        inputState.dragMoved = false;
+        e.preventDefault();
+        const zone = zoneFromClientX(e.clientX);
+        inputState.activePointers.set(e.pointerId, zone);
+        recomputeHoldState();
+        if (zone === "center") {
+          shootUpward();
+        }
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }
       });
 
       canvas.addEventListener("pointermove", (e) => {
-        if (!inputState.dragActive || game.mode !== "playing") return;
-        const dx = e.clientX - inputState.dragStartX;
-        const dy = e.clientY - inputState.dragStartY;
-        if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
-          inputState.dragMoved = true;
-        }
-        const deadZone = 10;
-        if (dx < -deadZone) {
-          inputState.left = true;
-          inputState.right = false;
-        } else if (dx > deadZone) {
-          inputState.right = true;
-          inputState.left = false;
-        } else {
-          inputState.left = false;
-          inputState.right = false;
+        if (!inputState.activePointers.has(e.pointerId)) return;
+        if (game.mode !== "playing") return;
+        const zone = zoneFromClientX(e.clientX);
+        if (inputState.activePointers.get(e.pointerId) !== zone) {
+          inputState.activePointers.set(e.pointerId, zone);
+          recomputeHoldState();
+          if (zone === "center") {
+            shootUpward();
+          }
         }
       });
 
-      function endCanvasDrag(e) {
-        if (!inputState.dragActive) return;
-        const wasTap = !inputState.dragMoved && game.mode === "playing";
-        inputState.dragActive = false;
-        inputState.left = false;
-        inputState.right = false;
-        if (wasTap) {
-          shootUpward();
-        }
+      function releasePointer(e) {
+        if (!inputState.activePointers.has(e.pointerId)) return;
+        inputState.activePointers.delete(e.pointerId);
+        recomputeHoldState();
       }
 
-      canvas.addEventListener("pointerup", endCanvasDrag);
-      canvas.addEventListener("pointercancel", endCanvasDrag);
+      canvas.addEventListener("pointerup", releasePointer);
+      canvas.addEventListener("pointercancel", releasePointer);
+      canvas.addEventListener("lostpointercapture", releasePointer);
+
+      // Отключаем стандартные жесты браузера на канвасе, чтобы не мешали
+      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
       function clearTouchControls() {
-        activeTouches.clear();
+        inputState.activePointers.clear();
         inputState.left = false;
         inputState.right = false;
-        inputState.dragActive = false;
-        inputState.dragMoved = false;
       }
-
-      function bindHoldButton(btn, keyName) {
-        const onStart = (e) => {
-          e.preventDefault();
-          const touchId = e.pointerId !== undefined ? e.pointerId : "mouse";
-          activeTouches.set(touchId, keyName);
-          inputState[keyName] = true;
-          if (btn.setPointerCapture && e.pointerId !== undefined) {
-            try {
-              btn.setPointerCapture(e.pointerId);
-            } catch (_) {
-              // Игнорируем ошибку захвата указателя на старых браузерах
-            }
-          }
-        };
-        const onEnd = (e) => {
-          e.preventDefault();
-          const touchId = e.pointerId !== undefined ? e.pointerId : "mouse";
-          activeTouches.delete(touchId);
-          let stillHeld = false;
-          activeTouches.forEach((val) => {
-            if (val === keyName) stillHeld = true;
-          });
-          inputState[keyName] = stillHeld;
-        };
-        btn.addEventListener("pointerdown", onStart);
-        btn.addEventListener("pointerup", onEnd);
-        btn.addEventListener("pointercancel", onEnd);
-        btn.addEventListener("lostpointercapture", onEnd);
-      }
-
-      bindHoldButton(btnTouchLeft, "left");
-      bindHoldButton(btnTouchRight, "right");
-      btnTouchShoot.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        shootUpward();
-      });
 
       window.addEventListener("blur", clearTouchControls);
       document.addEventListener("visibilitychange", () => {
@@ -2058,7 +1963,6 @@
         initStars();
       });
 
-      // Инициализация стартового состояния
       syncSoundButton();
       syncLabelsFromInputs();
       resetMissionState();
